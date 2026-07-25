@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kabahat v6.0 - Ultra Güvenli Kararlı Sürüm</title>
+    <style>
+        /* TARAYICIYI ASLA YORMAYAN DÜZ VE SAF STİLLER */
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+        body, html { height: 100%; overflow: hidden; background: #111827; font-family: sans-serif; }
+
+        /* DÜZ ARKA PLAN - SİYAH EKRAN ENGELLEYİCİ */
+        #desktop {
+            height: calc(100% - 50px);
+            background: #1e1b4b; 
+            padding: 20px; display: flex; flex-direction: column; gap: 15px; 
+            align-content: flex-start; flex-wrap: wrap; position: relative; z-index: 1;
+        }
+
+        /* DOĞRUDAN DOKUNMATİK UYUMLU İKONLAR */
+        .desktop-icon { 
+            width: 85px; text-align: center; color: white; padding: 10px; 
+            border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+        }
+        .desktop-icon:active { background: rgba(255, 255, 255, 0.2); }
+        .icon-img { font-size: 38px; margin-bottom: 5px; display: block; pointer-events: none; }
+        .icon-label { font-size: 11px; font-weight: bold; pointer-events: none; }
+
+        /* SABİT VE TAM EKRAN DOKUNMATİK PENCERELER */
+        .window {
+            position: absolute; top: 5%; left: 5%; width: 90%; height: 80%; 
+            background: #ffffff; border-radius: 14px; box-shadow: 0 15px 30px rgba(0,0,0,0.5); 
+            display: none; flex-direction: column; overflow: hidden; z-index: 100;
+        }
+        .window-header { background: #f1f5f9; padding: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; }
+        .window-title { font-size: 13px; font-weight: bold; color: #0f172a; }
+        .control-btn { width: 32px; height: 32px; border-radius: 50%; border: none; background: #ef4444; color: white; font-weight: bold; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .window-content { flex: 1; padding: 15px; overflow: auto; background: #ffffff; -webkit-overflow-scrolling: touch; }
+
+        /* GÖREV ÇUBUĞU */
+        #taskbar {
+            height: 50px; background: #020617; position: relative; z-index: 99999;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 15px;
+        }
+        #start-button { font-size: 24px; cursor: pointer; color: white; }
+        .taskbar-center { display: flex; gap: 20px; }
+        .taskbar-btn { background: none; border: none; font-size: 26px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .taskbar-right { color: white; font-size: 11px; font-family: monospace; text-align: right; }
+
+        /* BAŞLAT MENÜSÜ */
+        #start-menu {
+            position: absolute; bottom: 55px; left: 10px; width: 220px; 
+            background: #1e293b; border-radius: 12px; padding: 10px; 
+            display: none; flex-direction: column; gap: 5px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); z-index: 999999;
+        }
+        .start-item { display: flex; align-items: center; gap: 10px; color: white; padding: 10px; border-radius: 8px; cursor: pointer; }
+        .start-item:active { background: rgba(255,255,255,0.15); }
+
+        /* LİSTE ELEMANLARI */
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+        .action-btn { padding: 8px 12px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; -webkit-tap-highlight-color: transparent; }
+        .action-btn:active { opacity: 0.8; }
+
+        /* GÜVENLİ VİRÜS KATMANI */
+        #virus-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #991b1b; z-index: 9999999; display: none; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; padding: 20px; font-family: monospace; }
+
+        /* OYUN KANVASLARI */
+        .game-canvas { display: block; background: #1f2937; margin: 0 auto; border-radius: 8px; max-width: 100%; }
+    </style>
+</head>
+<body>
+
+    <div id="virus-layer">
+        <h1 style="font-size: 24px;">⚠️ SAHTE TRUVA ATI AKTİF! ⚠️</h1>
+        <p style="margin-top: 10px; font-size: 13px;">1 GB Sanal Kapasite Koruma Modunda.</p>
+        <button id="btn-clean-virus" class="action-btn" style="background: white; color: red; margin-top: 40px; padding: 12px 24px; font-size:14px;">SİSTEMİ TEMİZLE VE GERİ DÖN</button>
+    </div>
+
+    <div id="desktop">
+        <div class="desktop-icon" id="icon-store"><span class="icon-img">🅰️</span><span class="icon-label">Sanal Mağaza</span></div>
+        <div class="desktop-icon" id="icon-explorer"><span class="icon-img">📂</span><span class="icon-label">Dosyalar</span></div>
+        <div class="desktop-icon" id="icon-foot"><span class="icon-img">⚽</span><span class="icon-label">Futbol 2D</span></div>
+        <div class="desktop-icon" id="icon-task"><span class="icon-img">📊</span><span class="icon-label">Görev Yön.</span></div>
+    </div>
+
+    <div id="win-store" class="window">
+        <div class="window-header"><div class="window-title">🅰️ Kabahat App Store</div><button class="control-btn" id="close-store">X</button></div>
+        <div class="window-content">
+            <h3 style="font-size: 13px; margin-bottom: 10px; color: #475569;">Yüklenebilir Güvenli Paketler</h3>
+            <div class="list-item"><div><b>😈 Sahte Truva Virüsü</b><p style="font-size:11px; color:#64748b;">Boyut: 40 MB</p></div><button class="action-btn" id="install-virus" style="background:#ef4444;">YÜKLE</button></div>
+            <div class="list-item"><div><b>🧱 MineBlock (Küp Oyunu)</b><p style="font-size:11px; color:#64748b;">Boyut: 90 MB</p></div><button class="action-btn" id="install-mine" style="background:#10b981;">YÜKLE</button></div>
+            <div class="list-item"><div><b>🟢 Hacker Kod Ekranı</b><p style="font-size:11px; color:#64748b;">Boyut: 30 MB</p></div><button class="action-btn" id="install-hack" style="background:#2563eb;">YÜKLE</button></div>
+        </div>
+    </div>
+
+    <div id="win-explorer" class="window">
+        <div class="window-header"><div class="window-title">📂 Dosyalar (C:)</div><button class="control-btn" id="close-explorer">X</button></div>
+        <div class="window-content">
+            <div id="file-list-container">
+                <div class="list-item"><span>📄 sistem_motoru.sys (64 MB)</span><span style="color:#94a3b8;">Sistem</span></div>
+                <div class="list-item"><span>📄 temel_surucu.dll (16 MB)</span><span style="color:#94a3b8;">Sürücü</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-foot" class="window">
+        <div class="window-header"><div class="window-title">⚽ Futbol Sürüm</div><button class="control-btn" id="close-foot">X</button></div>
+        <div class="window-content" style="background:#111827; text-align:center;">
+            <div style="color:#94a3b8; font-size:11px; margin-bottom:8px;">Yeşil Alana Dokunarak Oyuncuyu Hareket Ettir!</div>
+            <canvas id="footCanvas" width="260" height="160" class="game-canvas"></canvas>
+            <div style="margin-top:12px;"><button class="action-btn" id="btn-run-foot" style="width:100%;">Oyunu Başlat</button></div>
+        </div>
+    </div>
+
+    <div id="win-task" class="window">
+        <div class="window-header"><div class="window-title">📊 Görev Yöneticisi</div><button class="control-btn" id="close-task">X</button></div>
+        <div class="window-content"><div id="process-list-container"></div></div>
+    </div>
+
+    <div id="win-mine" class="window">
+        <div class="window-header"><div class="window-title">🧱 MineBlock Sandbox</div><button class="control-btn" id="close-mine">X</button></div>
+        <div class="window-content" style="background:#334155; text-align:center;">
+            <div style="color:white; font-size:11px; margin-bottom:5px;">Dokun ve Blok Yerleştir!</div>
+            <canvas id="mineCanvas" width="260" height="180" class="game-canvas"></canvas>
+            <div style="margin-top:8px; display:flex; justify-content:center; gap:5px;">
+                <button class="action-btn" id="color-green" style="background:#16a34a; padding:5px;">Çimen</button>
+                <button class="action-btn" id="color-brown" style="background:#b45309; padding:5px;">Toprak</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-hack" class="window">
+        <div class="window-header"><div class="window-title" style="color:#10b981;">🟢 Hacker Terminal</div><button class="control-btn" id="close-hack">X</button></div>
+        <div class="window-content" style="background:#000; color:#10b981; font-family:monospace; font-size:13px;" id="hack-text-box">
+            [SİSTEM] Güvenli sızma simülatörü aktif.<br>
+            [TAMAM] 1 GB Donanım Sınırı Kontrol Ediliyor...<br>
+            [BAŞARILI] Çorum Bölge Sunucusu Stabil.
+        </div>
+    </div>
+
+    <div id="taskbar">
+        <div id="start-button">🔥</div>
+        <div class="taskbar-center">
+            <button class="taskbar-btn" id="task-store">🅰️</button>
+            <button class="taskbar-btn" id="task-foot">⚽</button>
+        </div>
+        <div class="taskbar-right">
+            <div id="monitor-text">RAM: 80MB/512MB<br>DISK: 80MB/1024MB</div>
+        </div>
+    </div>
+
+    <div id="start-menu">
+        <div class="start-item" id="start-store"><span>🅰️</span><p>Sanal Mağaza</p></div>
+        <div class="start-item" id="start-explorer"><span>📂</span><p>Dosyalar</p></div>
+        <div class="start-item" id="start-foot"><span>⚽</span><p>Futbol Oyunu</p></div>
+        <div class="start-item" id="start-task"><span>📊</span><p>Görev Yöneticisi</p></div>
+    </div>
+
+    <script>
+        let diskSize = 80;
+        const activeWins = new Set();
+        let isInfected = false;
+
+        // KİLİTLENMEYİ ÖNLEYEN EMİN DOKUNMATİK MOTORU
+        function registerTouch(id, action) {
+            const element = document.getElementById(id);
+            if (!element) return;
+            element.addEventListener('click', (e) => { e.preventDefault(); action(); });
+            element.addEventListener('touchstart', (e) => { e.preventDefault(); action(); }, { passive: false });
+        }
+
+        // Ana Masaüstü Butonları
+        registerTouch('icon-store', () => openWindow('win-store'));
+        registerTouch('icon-explorer', () => openWindow('win-explorer'));
+        registerTouch('icon-foot', () => openWindow('win-foot'));
+        registerTouch('icon-task', () => openWindow('win-task'));
+
+        // Alt Çubuk ve Başlat Menüsü Geçişleri
+        registerTouch('task-store', () => openWindow('win-store'));
+        registerTouch('task-foot', () => openWindow('win-foot'));
+        registerTouch('start-button', () => {
+            const sm = document.getElementById('start-menu');
+            sm.style.display = sm.style.display === 'flex' ? 'none' : 'flex';
+        });
+
+        // Başlat Menüsü İçi Elemanlar
+        registerTouch('start-store', () => { openWindow('win-store'); hideMenu(); });
+        registerTouch('start-explorer', () => { openWindow('win-explorer'); hideMenu(); });
+        registerTouch('start-foot', () => { openWindow('win-foot'); hideMenu(); });
+        registerTouch('start-task', () => { openWindow('win-task'); hideMenu(); });
+
+        // Standart Kapatma Butonları
+        registerTouch('close-store', () => closeWindow('win-store'));
+        registerTouch('close-explorer', () => closeWindow('win-explorer'));
+        registerTouch('close-foot', () => closeWindow('win-foot'));
+        registerTouch('close-task', () => closeWindow('win-task'));
+        registerTouch('close-mine', () => closeWindow('win-mine'));
+        registerTouch('close-hack', () => closeWindow('win-hack'));
+
+        function hideMenu() { document.getElementById('start-menu').style.display = 'none'; }
+
+        // Donanım Kaynak Yönetimi
+        function updateSystemUI() {
+            let usedRam = 80 + (activeWins.size * 25);
+            if (isInfected) usedRam += 120;
+            document.getElementById('monitor-text').innerHTML = `RAM: ${usedRam}MB/512MB<br>DISK: ${diskSize}MB/1024MB`;
+
+            const container = document.getElementById('process-list-container');
+            if(!container) return; container.innerHTML = '';
+            
+            if(activeWins.size === 0 && !isInfected) {
+                container.innerHTML = '<p style="color:#64748b; font-size:12px; padding:5px;">Aktif bir süreci yok.</p>';
+                return;
+            }
+
+            activeWins.forEach(win => {
+                const row = document.createElement('div'); row.className = 'list-item';
+                row.innerHTML = `<span>⚙️ ${win.replace('win-','').toUpperCase()}</span><button class="action-btn" id="kill-${win}" style="background:#ef4444; padding:4px 8px; font-size:11px;">Kapat</button>`;
+                container.appendChild(row);
+                registerTouch(`kill-${win}`, () => closeWindow(win));
+            });
+
+            if(isInfected) {
+                const row = document.createElement('div'); row.className = 'list-item';
+                row.innerHTML = `<span style="color:red; font-weight:bold;">😈 TRUVA_ATI</span><button class="action-btn" id="kill-virus-task" style="background:#10b981; padding:4px 8px; font-size:11px;">Temizle</button>`;
+                container.appendChild(row);
+                registerTouch('kill-virus-task', () => removeInfection());
+            }
+        }
+
+        function openWindow(id) {
+            document.getElementById(id).style.display = 'flex';
+            activeWins.add(id);
+            if(id === 'win-mine') runMineCanvas();
+            updateSystemUI();
+        }
+
+        function closeWindow(id) {
+            document.getElementById(id).style.display = 'none';
+            activeWins.delete(id);
+            updateSystemUI();
+        }
+
+        // UYGULAMA MAĞAZASI MOTORU
+        registerTouch('install-virus', () => appendApp('Sahte Virüs', 'virus', 40));
+        registerTouch('install-mine', () => appendApp('MineBlock', 'mine', 90));
+        registerTouch('install-hack', () => appendApp('Hacker Terminal', 'hack', 30));
+
+        function appendApp(title, type, size) {
+            if(diskSize + size > 1024) { alert("1 GB Hafıza Sınırı Doldu!"); return; }
+            alert(title + " sanal diske eklendi.");
+            diskSize += size;
+
+            const desk = document.getElementById('desktop');
+            const icon = document.createElement('div'); icon.className = 'desktop-icon';
+            icon.id = `dynamic-${type}`;
+
+            if(type === 'virus') {
+                icon.innerHTML = `<span class="icon-img">😈</span><span class="icon-label">Virüs Aç</span>`;
+                desk.appendChild(icon); registerTouch(`dynamic-${type}`, () => activateVirus());
+            } else if(type === 'mine') {
+                icon.innerHTML = `<span class="icon-img">🧱</span><span class="icon-label">MineBlock</span>`;
+                desk.appendChild(icon); registerTouch(`dynamic-${type}`, () => openWindow('win-mine'));
+            } else if(type === 'hack') {
+                icon.innerHTML = `<span class="icon-img">🟢</span><span class="icon-label">Sanal Hack</span>`;
+                desk.appendChild(icon); registerTouch(`dynamic-${type}`, () => openWindow('win-hack'));
+            }
+
+            const list = document.getElementById('file-list-container');
+            const row = document.createElement('div'); row.className = 'list-item';
+            row.innerHTML = `<span>📄 paket_${type}.bin (${size} MB)</span><span style="color:green;">Yüklendi</span>`;
+            list.appendChild(row);
+
+            updateSystemUI();
+        }
+
+        // TARAYICIYI ASLA YORMAYAN GÜVENLİ VİRÜS TETİKLEYİCİSİ
+        function activateVirus() {
+            isInfected = true;
+            document.getElementById('virus-layer').style.display = 'flex';
+            updateSystemUI();
+        }
+        registerTouch('btn-clean-virus', () => removeInfection());
+        function removeInfection() {
+            isInfected = false;
+            document.getElementById('virus-layer').style.display = 'none';
+            alert("Virüs başarıyla temizlendi!");
+            updateSystemUI();
+        }
+
+        // ================= DONMAYAN SADE FUTBOL SÜRÜMÜ =================
+        const fCanvas = document.getElementById('footCanvas'); const fCtx = fCanvas.getContext('2d');
+        let pl = { x: 30, y: 80, r: 10 }; let ball = { x: 120, y: 80, vx: 3, vy: 2, r: 7 };
+        let loopId;
+
+        registerTouch('btn-run-foot', () => {
+            clearInterval(loopId); pl.x = 30; pl.y = 80; ball.x = 120; ball.y = 80; ball.vx = 3; ball.vy = 2;
+            loopId = setInterval(() => {
+                ball.x += ball.vx; ball.y += ball.vy;
+                if(ball.y - ball.r < 0 || ball.y + ball.r > fCanvas.height) ball.vy *= -1;
+                if(ball.x - ball.r < 0 || ball.x + ball.r > fCanvas.width) ball.vx *= -1;
+                let dx = ball.x - pl.x; let dy = ball.y - pl.y;
+                if(Math.sqrt(dx*dx + dy*dy) < pl.r + ball.r) { ball.vx *= -1; }
+                fCtx.fillStyle = "#16a34a"; fCtx.fillRect(0,0,fCanvas.width,fCanvas.height);
+                fCtx.beginPath(); fCtx.arc(pl.x, pl.y, pl.r, 0, Math.PI*2); fCtx.fillStyle = "#2563eb"; fCtx.fill();
+                fCtx.beginPath(); fCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); fCtx.fillStyle = "#fff"; fCtx.fill();
+            }, 45); // Tarayıcıyı kasmaması için optimize edilmiş süre
+        });
+
+        fCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = fCanvas.getBoundingClientRect();
+            pl.x = e.touches[0].clientX - rect.left;
+            pl.y = e.touches[0].clientY - rect.top;
+        }, {passive: false});
+
+        // ================= MINECRAFT ÇAKMASI MOTORU =================
+        const mCanvas = document.getElementById('mineCanvas'); const mCtx = mCanvas.getContext('2d');
+        let bColor = '#16a34a';
+        function runMineCanvas() {
+            mCtx.fillStyle = "#111827"; mCtx.fillRect(0,0,mCanvas.width,mCanvas.height);
+            mCtx.fillStyle = "#78350f"; mCtx.fillRect(0, 140, 260, 40);
+        }
+        function buildCube(e) {
+            const rect = mCanvas.getBoundingClientRect();
+            const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            const x = Math.floor((clientX - rect.left) / 14) * 14;
+            const y = Math.floor((clientY - rect.top) / 14) * 14;
+            mCtx.fillStyle = bColor; mCtx.fillRect(x, y, 13, 13);
+        }
+        mCanvas.addEventListener('touchstart', buildCube);
+        mCanvas.addEventListener('click', buildCube);
+        registerTouch('color-green', () => bColor = '#16a34a');
+        registerTouch('color-brown', () => bColor = '#b45309');
+
+        updateSystemUI();
+    </script>
+</body>
+</html>
